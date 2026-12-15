@@ -1,6 +1,6 @@
 {
   "name": "dsh-cowrite",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "author": "CWG",
   "type": "module",
   "description": "在 DeepSeek Harness 里把对话写成文档，选段与 AI 推敲，导出 Markdown 或排版成公众号图文。",

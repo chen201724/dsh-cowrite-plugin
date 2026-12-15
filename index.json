@@ -20,6 +20,14 @@
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOC41IiBmaWxsPSIjMUQxRDFEIi8+CiAgPHJlY3QgeD0iMTEuMjUiIHk9IjExLjI1IiB3aWR0aD0iNDEuNSIgaGVpZ2h0PSI0MS41IiByeD0iNS4yNSIgc3Ryb2tlPSIjQzJDMkMyIiBzdHJva2Utd2lkdGg9IjEuNyIvPgogIDxwYXRoIGQ9Ik0xNi44IDIxLjhIMjEuNkwyNS44IDM2LjhMMjguNTUgMjcuNkwzMC4xNSAzMy4xTDI3LjYgNDIuNkgyMy4xTDE2LjggMjEuOFoiIGZpbGw9IiNGRkZGRkYiLz4KICA8cGF0aCBkPSJNMjkuNCAyMS44SDM0LjJMMzguNCAzNi44TDQyLjUgMjEuOEg0Ny4yTDQwLjkgNDIuNkgzNi4zTDI5LjQgMjEuOFoiIGZpbGw9IiNDMkMyQzIiLz4KPC9zdmc+Cg==",
       "versions": [
         {
+          "version": "0.9.1",
+          "publishTimestamp": 1797312139,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          }
+        },
+        {
           "version": "0.9.0",
           "publishTimestamp": 1797308733,
           "source": {

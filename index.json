@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "title": {
+    "en": "CWG plugins",
+    "zh": "CWG 插件"
+  },
+  "plugins": [
+    {
+      "name": "dsh-cowrite",
+      "title": {
+        "zh": "Cowrite · 写文档",
+        "en": "Cowrite · Write documents"
+      },
+      "description": {
+        "zh": "把对话写成初稿。选中一句，和 AI 推敲几版，满意再替换。写完可导出 Markdown，或排成公众号图文。",
+        "en": "Turn a conversation into a draft. Select text to compare AI suggestions before replacing it. Export Markdown or format a WeChat article."
+      },
+      "author": "CWG",
+      "homepage": "https://www.npmjs.com/package/dsh-cowrite",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOC41IiBmaWxsPSIjMUQxRDFEIi8+CiAgPHJlY3QgeD0iMTEuMjUiIHk9IjExLjI1IiB3aWR0aD0iNDEuNSIgaGVpZ2h0PSI0MS41IiByeD0iNS4yNSIgc3Ryb2tlPSIjQzJDMkMyIiBzdHJva2Utd2lkdGg9IjEuNyIvPgogIDxwYXRoIGQ9Ik0xNi44IDIxLjhIMjEuNkwyNS44IDM2LjhMMjguNTUgMjcuNkwzMC4xNSAzMy4xTDI3LjYgNDIuNkgyMy4xTDE2LjggMjEuOFoiIGZpbGw9IiNGRkZGRkYiLz4KICA8cGF0aCBkPSJNMjkuNCAyMS44SDM0LjJMMzguNCAzNi44TDQyLjUgMjEuOEg0Ny4yTDQwLjkgNDIuNkgzNi4zTDI5LjQgMjEuOFoiIGZpbGw9IiNDMkMyQzIiLz4KPC9zdmc+Cg==",
+      "versions": [
+        {
+          "version": "0.9.0",
+          "publishTimestamp": 1797308733,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          }
+        }
+      ],
+      "repository": {
+        "url": "https://github.com/chen201724/dsh-cowrite-plugin"
+      }
+    }
+  ]
+}

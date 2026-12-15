@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Cowrite · 写文档",
+    "description": "把对话写成初稿。选中一句，和 AI 推敲几版，满意再替换。写完可导出 Markdown，或排成公众号图文。",
+    "detail": "locale/DETAIL.zh.md"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "dsh-cowrite",
+  "version": "0.9.1",
+  "author": "CWG",
+  "type": "module",
+  "description": "在 DeepSeek Harness 里把对话写成文档，选段与 AI 推敲，导出 Markdown 或排版成公众号图文。",
+  "keywords": [
+    "deepseek",
+    "markdown",
+    "co-writing",
+    "ai-writing",
+    "wechat",
+    "deepseek-harness",
+    "dsh-plugin"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chen201724/dsh-cowrite-plugin.git"
+  },
+  "homepage": "https://github.com/chen201724/dsh-cowrite-plugin#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
+}

@@ -1,0 +1,19 @@
+README.md
+  s_84f69046f1a0a1::t_014db9f92eda84 3,5,7,9,11-24,30,32,34,36,38-40,42,44,46,48,50,54-58,60-64,68,70-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "190235514322513479b04bca91feb9622401bb38",
+  "prompts": {},
+  "sessions": {
+    "s_84f69046f1a0a1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a278f2-135e-76d1-bb33-41f35044434a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "季初 <jichu@U-4WQG022M-1941.local>"
+    }
+  }
+}

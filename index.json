@@ -20,6 +20,14 @@
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CiAgPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iOS41IiBmaWxsPSIjRTJFMEQ4Ii8+CiAgPHJlY3QgeD0iMy43NSIgeT0iMy43NSIgd2lkdGg9IjQwLjUiIGhlaWdodD0iNDAuNSIgcng9IjguNzUiIGZpbGw9IiNGQUY5RjUiLz4KICA8cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNCAyNCkgc2NhbGUoMC42NikgdHJhbnNsYXRlKC0yNC4yIC0yMy42KSIgZmlsbD0iIzI4MzIzRSIgZD0iTTMuNSA0My40QzE1LjggMjIuMiAxNS4xIDUuNSA0My44IDMuMUExIDEgMCAwIDEgNDQuOSA0LjJDNDQuMiAxMSA0My4xIDE2LjkgNDEuNSAyMkExIDEgMCAwIDEgNDAuNyAyMi43TDMzLjEgMjRBMC41IDAuNSAwIDAgMCAzMy4xIDI1LjFMMzguMiAyNi4yQTEgMSAwIDAgMSAzOC44IDI3LjdDMzYuOCAzMC45IDM0LjQgMzMuNSAzMS4yIDM1LjlBMSAxIDAgMCAxIDMwLjcgMzYuMUwxNy41IDM3LjhBMSAxIDAgMCAxIDE2LjUgMzYuM0MyMS44IDI3LjggMjguNiAyMC4xIDM2LjMgMTQuMkExLjIgMS4yIDAgMCAwIDM0LjggMTIuMkMyNC45IDE5LjcgMTYuNyAyOS41IDEwLjUgNDBBMC41IDAuNSAwIDAgMSAxMC4zIDQwLjJDOC42IDQxLjEgNi4zIDQyLjUgNC4yIDQ0LjFBMC41IDAuNSAwIDAgMSAzLjUgNDMuNFoiLz4KPC9zdmc+Cg==",
       "versions": [
         {
+          "version": "0.9.4",
+          "publishTimestamp": 1798445519,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          }
+        },
+        {
           "version": "0.9.3",
           "publishTimestamp": 1798428040,
           "source": {

@@ -12,13 +12,21 @@
         "en": "Cowrite · Write documents"
       },
       "description": {
-        "zh": "把对话写成初稿。选中一句，和 AI 推敲几版，满意再替换。写完可导出 Markdown，或排成公众号图文。",
-        "en": "Turn a conversation into a draft. Select text to compare AI suggestions before replacing it. Export Markdown or format a WeChat article."
+        "zh": "把对话写成初稿。选中一段，说一句，AI 直接改好，不满意随时撤回。写完导出 Word、Markdown，或排成公众号图文。",
+        "en": "Turn a conversation into a draft. Select a passage, say what to change, and AI rewrites it in place. Undo any change. Export Word or Markdown, or format a WeChat article."
       },
       "author": "CWG",
       "homepage": "https://www.npmjs.com/package/dsh-cowrite",
-      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CiAgPHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOC41IiBmaWxsPSIjMUQxRDFEIi8+CiAgPHJlY3QgeD0iMTEuMjUiIHk9IjExLjI1IiB3aWR0aD0iNDEuNSIgaGVpZ2h0PSI0MS41IiByeD0iNS4yNSIgc3Ryb2tlPSIjQzJDMkMyIiBzdHJva2Utd2lkdGg9IjEuNyIvPgogIDxwYXRoIGQ9Ik0xNi44IDIxLjhIMjEuNkwyNS44IDM2LjhMMjguNTUgMjcuNkwzMC4xNSAzMy4xTDI3LjYgNDIuNkgyMy4xTDE2LjggMjEuOFoiIGZpbGw9IiNGRkZGRkYiLz4KICA8cGF0aCBkPSJNMjkuNCAyMS44SDM0LjJMMzguNCAzNi44TDQyLjUgMjEuOEg0Ny4yTDQwLjkgNDIuNkgzNi4zTDI5LjQgMjEuOFoiIGZpbGw9IiNDMkMyQzIiLz4KPC9zdmc+Cg==",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CiAgPHJlY3QgeD0iMyIgeT0iMyIgd2lkdGg9IjQyIiBoZWlnaHQ9IjQyIiByeD0iOS41IiBmaWxsPSIjRTJFMEQ4Ii8+CiAgPHJlY3QgeD0iMy43NSIgeT0iMy43NSIgd2lkdGg9IjQwLjUiIGhlaWdodD0iNDAuNSIgcng9IjguNzUiIGZpbGw9IiNGQUY5RjUiLz4KICA8cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNCAyNCkgc2NhbGUoMC42NikgdHJhbnNsYXRlKC0yNC4yIC0yMy42KSIgZmlsbD0iIzI4MzIzRSIgZD0iTTMuNSA0My40QzE1LjggMjIuMiAxNS4xIDUuNSA0My44IDMuMUExIDEgMCAwIDEgNDQuOSA0LjJDNDQuMiAxMSA0My4xIDE2LjkgNDEuNSAyMkExIDEgMCAwIDEgNDAuNyAyMi43TDMzLjEgMjRBMC41IDAuNSAwIDAgMCAzMy4xIDI1LjFMMzguMiAyNi4yQTEgMSAwIDAgMSAzOC44IDI3LjdDMzYuOCAzMC45IDM0LjQgMzMuNSAzMS4yIDM1LjlBMSAxIDAgMCAxIDMwLjcgMzYuMUwxNy41IDM3LjhBMSAxIDAgMCAxIDE2LjUgMzYuM0MyMS44IDI3LjggMjguNiAyMC4xIDM2LjMgMTQuMkExLjIgMS4yIDAgMCAwIDM0LjggMTIuMkMyNC45IDE5LjcgMTYuNyAyOS41IDEwLjUgNDBBMC41IDAuNSAwIDAgMSAxMC4zIDQwLjJDOC42IDQxLjEgNi4zIDQyLjUgNC4yIDQ0LjFBMC41IDAuNSAwIDAgMSAzLjUgNDMuNFoiLz4KPC9zdmc+Cg==",
       "versions": [
+        {
+          "version": "0.9.3",
+          "publishTimestamp": 1798428040,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          }
+        },
         {
           "version": "0.9.2",
           "publishTimestamp": 1797318762,

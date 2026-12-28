@@ -4,18 +4,16 @@ import { imageCommand } from './host-writing-jobs.js'
 
 // Only fixed instructions are elevated to the system prompt. Neither user
 // input nor file names, web responses or generated paths are interpolated.
-function intentOf(message) {
+function wordsOf(message) {
   const content = message?.content
-  const text = Array.isArray(content)
-    ? content
-        .filter((b) => b.type === 'text')
-        .map((b) => b.text)
-        .join('\n')
-    : typeof content === 'string'
-      ? content
-      : ''
-  return writingIntent(text)
+  if (Array.isArray(content))
+    return content
+      .filter((b) => b.type === 'text')
+      .map((b) => b.text)
+      .join('\n')
+  return typeof content === 'string' ? content : ''
 }
+const intentOf = (message) => writingIntent(wordsOf(message))
 
 // DSH reports a declined choice as a *successful* tool result. Bind it to
 // the relevant question IDs; never retain user messages or answer text.
@@ -124,7 +122,7 @@ export function writingInstructions({
       '若只想讨论就先讨论，信息足够直接写。以用户提供的内容为准，不编造事实；缺少动笔必需的信息时只问一个简短问题，不创建文档。',
       '只在当前会话用 cowrite 工具写正文，不另存工作区文件。先调用 cowrite_get_document_info({})。cowrite_write_content 依次输出 documentToken、targetRef、唯一的 operationId、type:"markdown" 和操作字段，最后输出 payload:{source:"…"}。',
       resume
-        ? '先调用 cowrite_read_content({source:"document"}) 阅读现稿，保留用户的编辑，只在末尾补写缺少的内容，不重复开头。'
+        ? '先调用 cowrite_read_content({source:"document"}) 阅读现稿，保留用户的编辑，只在末尾补写缺少的内容，不重复开头。末行停在半句或半行时，先读取该末行，用 type:"text"、operation:"replace" 写回「原有文字 + 补完的后半句」，原有文字一字不改，再继续追加。'
         : '空稿使用 emptyRef 作为顶层 targetRef，operation:"replace"。首次只提交标题和简短完整的开头（封面就绪可一并放在标题下），短文可一次写完。已有正文不可覆盖，起草只从末尾追加。',
       '长稿分成少量完整章节追加，表格或代码块一次写完，末尾不附空行。回执或目录有 appendRef 时直接作为下次 targetRef（operation:"insert", placement:"after"）；没有时读取当前末行 {line: lineCount - 1, revision}。遇到停止、拒绝授权或保存失败立即停写。',
       TABLE_GUIDE_FULL,
@@ -142,8 +140,7 @@ export function writingInstructions({
     )
   if (images && !noGeneration && imageLimit)
     lines.push('用户本轮指定的生成上限为 ' + imageLimit + ' 张，已完成的任务也计入。')
-  if (materials)
-    lines.push('只整理已有材料，不联网查询，不添加未经提供的事实。')
+  if (materials) lines.push('只整理已有材料，不联网查询，不添加未经提供的事实。')
   if (noPictures && scene) lines.push('按要求只写文字，不生成或插入图片。')
   return lines.join('\n')
 }
@@ -159,7 +156,7 @@ function sandboxMode(ctx, session) {
 // A connection may precede the first visible tab. Until its exact prompt
 // has been claimed, a parked editor is invisible to unrelated chat turns.
 export function writingTask(send, preview, parked, jobs, abortWrite) {
-  let task, imageTurn, claimed, backgroundTurn, checked, feedbackTurn
+  let task, imageTurn, claimed, backgroundTurn, checked, feedbackTurn, told
   function notify(state, extra) {
     send({ kind: 'writing', requestId: task.requestId, turn: task.turn, state, ...extra })
   }
@@ -320,6 +317,10 @@ export function writingTask(send, preview, parked, jobs, abortWrite) {
         if (claimed?.turn === data.turn) claimed = undefined
         if (imageTurn === data.turn) imageTurn = undefined
         if (task?.turn && task.turn === data.turn) finish(data.reason.kind)
+        if (data.turn && told === data.turn) {
+          told = undefined
+          send({ kind: 'turn', phase: 'end', turn: data.turn, reason: data.reason?.kind })
+        }
       }
     },
     arm({ requestId, scene, resume, images }) {
@@ -350,6 +351,16 @@ export function writingTask(send, preview, parked, jobs, abortWrite) {
         backgroundTurn = undefined
         claimed = { turn, hasText: !!message.content?.length, ...intentOf(message) }
         if (claimed.images) imageTurn = turn
+        // The panel names an edit after the words that asked for it. They stay
+        // between this session's chat and its own document.
+        told = turn
+        send({
+          kind: 'turn',
+          phase: 'start',
+          turn,
+          text: wordsOf(message).slice(0, 400),
+          ...(task && message.source.rpcId === task.requestId ? { guided: true } : {}),
+        })
       }
       if (
         !task ||

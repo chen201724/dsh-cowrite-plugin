@@ -6,6 +6,7 @@ const keys = [
   'placement',
   'type',
   'operationId',
+  'note',
   'payload',
 ]
 const payloadKeys = ['source', 'images', 'type', 'placement', 'targetRef', 'operation']
@@ -83,7 +84,7 @@ export function parsePreview(text) {
   function assignMeta(key, value, fromPayload) {
     if (!value.trim()) throw invalid
     if (choices[key] && !choices[key].includes(value)) throw invalid
-    if (key === 'operationId') return
+    if (key === 'operationId' || key === 'note') return
     if (fromPayload) {
       if (Object.hasOwn(result, key)) {
         if (key === 'type' && result.type === 'markdown' && value === 'text') return

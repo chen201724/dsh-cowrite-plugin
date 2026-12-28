@@ -12,8 +12,10 @@ export function connect({
   onConnection,
   afterClose,
   parked = false,
+  background,
   onWriting,
   onImages,
+  onTurn,
 }) {
   if (!sessionId) throw new Error('请先选择会话')
   const documentToken = crypto.randomUUID()
@@ -22,7 +24,8 @@ export function connect({
   const send = globalThis.__DSH_TRANSPORT__?.fetch ?? globalThis.fetch.bind(globalThis)
   let legacyTools = false
   let imageImport = false
-  const updateNotice = '主对话工具尚未更新，请在保存后到插件管理中重新启用 dsh-cowrite'
+  const updateNotice =
+    '写文档刚更新过，还没在 DSH 里生效。到插件管理里把它重新启用一次，就能让 AI 写和改了。'
   let active,
     preview,
     clearTimer,
@@ -77,7 +80,9 @@ export function connect({
     if (kind === 'startWriting' && response.status === 410) throw Error(updateNotice)
     if (!response.ok)
       throw new Error(
-        response.status === 409 ? '此会话已有打开的文档' : '文档连接异常 ' + response.status,
+        response.status === 409
+          ? '这篇稿子在另一个窗口里也开着，AI 只能写那一边的。'
+          : '和 DSH 的连接断了，正在重新连。',
       )
     return response.json()
   }
@@ -109,6 +114,8 @@ export function connect({
         message.callId,
         readImages,
         message.illustrating === true ? message.turn : undefined,
+        message.turn,
+        message.note,
       )
       // A new panel can still enforce narrow selection and image checks for
       // a legacy host. Its schema lacks type=markdown and scope=table.
@@ -154,6 +161,16 @@ export function connect({
   // A new file uses a fresh token. Wait for the previous file to relinquish
   // its slot before polling, without blocking local editing or other sessions.
   let polling = false
+  // A browser allows six requests to one origin. Every open document used to
+  // hold one of them, so a seventh could not even start. Out of sight and
+  // quiet, a document asks once a second and leaves the line free. Timers are
+  // throttled while the whole window is hidden, so it waits as usual then.
+  let quiet = false
+  const resting = () => quiet && background?.() === true
+  async function rest() {
+    for (let i = 0; i < 5 && resting() && !signal.aborted; i++)
+      await new Promise((resolve) => setTimeout(resolve, 200))
+  }
   async function listen() {
     if (afterClose) await afterClose
     if (signal.aborted) return
@@ -161,8 +178,14 @@ export function connect({
     let reported = false
     while (!signal.aborted) {
       try {
-        const message = await post('poll', parked ? { parked: true } : {})
+        if (resting()) await rest()
         if (signal.aborted) break
+        const message = await post('poll', {
+          ...(parked ? { parked: true } : {}),
+          ...(resting() ? { brief: true } : {}),
+        })
+        if (signal.aborted) break
+        quiet = ['idle', 'ready'].includes(message.kind) && !active
         // An unloaded host resolves an outstanding poll with 'closed'. The
         // same client can outlive hot reload, so only our own abort is final.
         if (message.kind === 'closed') {
@@ -188,6 +211,7 @@ export function connect({
         reported = false
         if (message.kind === 'writing') onWriting?.(message)
         if (message.kind === 'imageProgress') onImages?.(message)
+        if (message.kind === 'turn') onTurn?.(message)
         if (message.kind === 'preview') {
           const { snapshot, turn } = message
           clearTimeout(clearTimer)
@@ -198,7 +222,7 @@ export function connect({
           } else if (!snapshot || active || blocked({ callId: snapshot.id, turn })) clear()
           else {
             preview = { id: snapshot.id, turn }
-            onPreview?.(snapshot)
+            onPreview?.(snapshot, turn)
             if (message.handoff) clearTimer = setTimeout(clear, 1200)
           }
         }
@@ -247,11 +271,11 @@ export function connect({
     })
     try {
       if (!(await Promise.race([initialized, deadline])) || !connected || signal.aborted)
-        throw new Error('未能连接文档，请稍后再试')
+        throw new Error('还没连上 DSH，过几秒再试。')
       if (legacyTools) throw new Error(updateNotice)
       await post('startWriting', task)
     } catch (error) {
-      if (error.name === 'TimeoutError') throw new Error('连接文档超时，请重试。')
+      if (error.name === 'TimeoutError') throw new Error('等太久了，没连上 DSH。再试一次。')
       throw error
     } finally {
       clearTimeout(timeout)
@@ -265,11 +289,10 @@ export function connect({
     return post('revealWriting').catch(report)
   }
   disconnect.discuss = async (...args) => {
-    if (!connected || signal.aborted) throw new Error('正在连接写作插件，请稍后再试')
+    if (!connected || signal.aborted) throw new Error('还没连上 DSH，过几秒再试。')
     // DSH can reload client.js before reloading the installed host. The older
     // protocol only supports selected text. Never post a full document to it.
-    if (key && !types.includes(args[0]?.type ?? 'text'))
-      throw new Error('插件更新尚未生效，请在插件管理中重新启用 dsh-cowrite')
+    if (key && !types.includes(args[0]?.type ?? 'text')) throw new Error(updateNotice)
     return discussions.discuss(...args)
   }
   disconnect.cancelPreview = (id) => {

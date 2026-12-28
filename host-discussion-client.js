@@ -16,9 +16,9 @@ export function insertionContext(source, context) {
       raw.charCodeAt(offset) >= 0xdc00 &&
       raw.charCodeAt(offset) <= 0xdfff)
   )
-    throw new DiscussionInputError('插入位置无效，请重新定位光标')
+    throw new DiscussionInputError('这个位置写不进去，把光标放到别处再试。')
   if (raw.length > 262144)
-    throw new DiscussionInputError('文档过长，无法附带全文。请精简内容或改用划词讨论')
+    throw new DiscussionInputError('稿子太长，AI 一次读不完。选中一段来改可以。')
   return { source: raw, offset }
 }
 
@@ -28,17 +28,16 @@ export function discussionClient(post) {
   let key
   const active = new Map()
   function reset(nextKey) {
-    for (const controller of active.values())
-      controller.abort(new Error('连接已中断，请重新发送'))
+    for (const controller of active.values()) controller.abort(new Error('和 DSH 的连接断了。'))
     key = nextKey
   }
   async function discuss(
     { threadId, type, source, context, history, suggestion, ask, ideas },
     { signal, onUpdate } = {},
   ) {
-    if (signal?.aborted) throw new DOMException('已停止生成', 'AbortError')
-    if (!key) throw new Error('讨论功能未就绪，请在 DeepSeek Harness 中重新启用 dsh-cowrite')
-    if (active.has(threadId)) throw new Error('AI 正在回复，请稍后再试')
+    if (signal?.aborted) throw new DOMException('已停下', 'AbortError')
+    if (!key) throw new Error('AI 现在用不了。到插件管理里把写文档重新启用一次。')
+    if (active.has(threadId)) throw new Error('上一句还没答完。')
     const input = { type, source, history, suggestion, ask, ideas }
     if (Array.isArray(history))
       input.history = history.map((turn) => ({
@@ -50,7 +49,7 @@ export function discussionClient(post) {
     const controller = new AbortController()
     active.set(threadId, controller)
     const fields = { threadId, id: crypto.randomUUID(), discussionKey: key }
-    const cancel = () => controller.abort(new DOMException('已停止生成', 'AbortError'))
+    const cancel = () => controller.abort(new DOMException('已停下', 'AbortError'))
     signal?.addEventListener('abort', cancel, { once: true })
     const aborted = new Promise((_, reject) => {
       controller.signal.addEventListener('abort', () => reject(controller.signal.reason), {
@@ -65,15 +64,15 @@ export function discussionClient(post) {
       let start = true
       for (;;) {
         controller.signal.throwIfAborted()
-        timer = setTimeout(() => controller.abort(new Error('讨论连接超时，请重新发送')), 10000)
+        timer = setTimeout(() => controller.abort(new Error('等了太久，DSH 没有回应。')), 10000)
         const request = start
           ? post('discuss', { ...fields, input })
           : post('discussPoll', fields)
         const response = await Promise.race([
           request.catch((error) => {
             if (type === 'insert' && / 413$/.test(error?.message))
-              throw new Error('内容超出连接限制，请缩短文档或改用划词讨论')
-            throw new Error('连接已中断，请重新发送')
+              throw new Error('稿子太长，AI 一次读不完。选中一段来改可以。')
+            throw new Error('和 DSH 的连接断了。')
           }),
           aborted,
         ])

@@ -30,6 +30,11 @@ function toolNames(text) {
 
 // The host knows which document is open and how panel selections are
 // captured. Keep these hints next to the parameters the agent will use.
+// One sentence travels next to an edit, for the person reading the document.
+// It never reaches the SDK, whose schema and retries know nothing about it.
+const explained = new Set(['write_content', 'delete_content'])
+const noteGuide =
+  '改已有内容时在 note 用一句大白话告诉用户改了什么、为什么（如「长句拆短了，去掉了客套话。」），不提工具、引用和行号；起草时不填。'
 function describe(name, description) {
   if (name === 'get_document_info')
     return (
@@ -43,6 +48,7 @@ function describe(name, description) {
       '改正文或格内选字用 text、replace、payload.source（替换整个目标，在 cowrite_find_content 只查要改的短词）。改表值用 table、replace、payload.cells，按 header 对准列，仅限同一 targetRef 的 editable 格。verifiedText、verifiedCells 为写后读回结果，已核对部分不必重读；更多上下文将 readBack 原样传给 cowrite_read_content。' +
       '空稿用 emptyRef、markdown、replace；混排追加用 markdown、insert、placement=after（前插 before）；单组件用对应类型及完整原文（代码块含首尾围栏，末尾不加换行）。' +
       TABLE_GUIDE_COMPACT +
+      noteGuide +
       '插新图先确认 imageImport，单图用 image、混排用 markdown（如 {"source":"![入场券](image:1)","images":["素材/入场券.png"]}），核对 imageReceipt.inserted。replace 不传 placement。写后旧引用失效。仅 localSave.status=saved 确认本机保存，SAVE_FAILED 时停止重试。'
     )
   if (name === 'find_content')
@@ -56,7 +62,10 @@ function describe(name, description) {
     return '仅在用户要页面选中文字或组件时调用，返回冻结的 selectionRef。读写与删除均无需先选中；只滚动用 cowrite_reveal_content。'
   if (name === 'highlight_content') return '文稿临时高亮。' + toolNames(description)
   if (name === 'delete_content')
-    return '仅删除明确目标：可用 cowrite_find_content 命中的 targetRef，删选字用 selectionRef 作 targetRef（格内选字类型为 text，无选区先询问），删除空行请先用 cowrite_read_content({source:{line,revision}}) 读取该空行再删。整块引用会删除整个组件。重试复用原 operationId。'
+    return (
+      '仅删除明确目标：可用 cowrite_find_content 命中的 targetRef，删选字用 selectionRef 作 targetRef（格内选字类型为 text，无选区先询问），删除空行请先用 cowrite_read_content({source:{line,revision}}) 读取该空行再删。整块引用会删除整个组件。重试复用原 operationId。' +
+      noteGuide
+    )
   if (name === 'undo_last_edit')
     return '仅撤销最近一步助手修改。用 cowrite_get_document_info 的 revision 作 expectedRevision（可加 expectedOperationId 校验 undoableOperationId），撤销本身给新 operationId。无 undoableOperationId 即停下，勿刷新版本重试或重写模拟。'
   return toolNames(description)
@@ -103,6 +112,11 @@ function parameters({ name, inputSchema }) {
   const required = branches[0].required.filter((key) =>
     branches.every((b) => b.required.includes(key)),
   )
+  if (explained.has(name))
+    fields.note = {
+      type: 'string',
+      description: '给用户看的一句话，说清这一处改了什么、为什么，不超过 30 字。',
+    }
   if (changes.has(name)) {
     required.unshift('documentToken')
     fields.operationId.description = '每次新修改的唯一标识；仅同参重试时复用。'
@@ -130,7 +144,8 @@ function parameters({ name, inputSchema }) {
       '填目标格零基 row、col 与 header；value 只填可见纯文本，原格式自动保留。'
     cells.items.properties.header = {
       type: 'string',
-      description: '校验目标列名（按 header 或 headers[visualColumn ?? col] 原样填写）；无表头时省略。',
+      description:
+        '校验目标列名（按 header 或 headers[visualColumn ?? col] 原样填写）；无表头时省略。',
     }
     payload.oneOf.find((branch) => branch.properties.source).properties.images = {
       type: 'array',
@@ -169,7 +184,8 @@ function withScope(name, result, windows, turn, source) {
   if (name === 'get_document_info' && result) {
     const notes = {}
     if (result.canWrite === false)
-      notes.accessNote = '当前文稿只读，可用 cowrite_read_content 或 cowrite_find_content 查阅。'
+      notes.accessNote =
+        '当前文稿只读，可用 cowrite_read_content 或 cowrite_find_content 查阅。'
     if (result.canWrite && result.revision > 0 && !result.undoableOperationId) {
       const reason =
         result.undoBlockedBy === 'untracked_step'
@@ -182,7 +198,8 @@ function withScope(name, result, windows, turn, source) {
       notes.historyNote = '撤销最近一次助手修改时，使用 undoableOperationId。'
     }
     if (result.blocks?.some((block) => block.type === 'code'))
-      notes.codeNote = '代码块在当前文稿内，用目录 first 和 revision 读取完整块，替换时保留首尾围栏。'
+      notes.codeNote =
+        '代码块在当前文稿内，用目录 first 和 revision 读取完整块，替换时保留首尾围栏。'
     if (result.lineCount > 100)
       notes.scopeNote =
         '长文档先用 cowrite_find_content 定位目标' +
@@ -414,7 +431,7 @@ function channel(
     timer = setTimeout(close, 20000)
     timer.unref()
   }
-  function poll(signal, opening = false) {
+  function poll(signal, { opening = false, brief = false } = {}) {
     if (wake) return reply({}, 409)
     touch()
     if (opening)
@@ -431,6 +448,8 @@ function channel(
       pending = undefined
       return reply(message)
     }
+    // A document nobody is looking at asks again in a moment instead.
+    if (brief) return reply({ kind: 'idle' })
     return new Promise((resolve) => {
       const timeout = setTimeout(() => wake({ kind: 'idle' }), 8000)
       const abort = () => {
@@ -448,8 +467,9 @@ function channel(
       if (signal.aborted) abort()
     })
   }
-  function execute(name, args, signal, callId, turn, readImages) {
+  function execute(name, input, signal, callId, turn, readImages) {
     signal.throwIfAborted()
+    const { note, ...args } = explained.has(name) ? input : { ...input }
     // Older panels may widen a cell selection or a row reference to an
     // entire table. Never dispatch the first lookup to an incompatible UI.
     if (!compatible) {
@@ -515,6 +535,7 @@ function channel(
         args: request,
         callId,
         turn,
+        ...(typeof note === 'string' && note.trim() ? { note: note.trim().slice(0, 200) } : {}),
         ...(imageImport && writing.supplementing(turn) ? { illustrating: true } : {}),
       })
     })
@@ -681,10 +702,12 @@ export function apply(ctx) {
           imageJobs(sessionId, () => ctx.get?.('jobs')),
         )
         live.set(sessionId, doc)
-        return doc.poll(request.signal, true)
+        return doc.poll(request.signal, { opening: true })
       }
       if (!doc || doc.documentToken !== documentToken) return reply({}, 409)
-      return kind === 'poll' ? doc.poll(request.signal) : doc.receive(message, request.signal)
+      return kind === 'poll'
+        ? doc.poll(request.signal, { brief: message.brief === true })
+        : doc.receive(message, request.signal)
     },
   })
   const tools = definitions.map((definition) => {
@@ -871,7 +894,8 @@ export function apply(ctx) {
           if (imageJobs?.ready?.length)
             imageJobs.nextStep = readyImageStep(result, imageJobs.ready.length)
           else if (imageJobs?.running?.length && !imageJobs.blocked.length)
-            imageJobs.nextStep = '后台任务仍在生成。可先撰写正文，完成后再查看 imageJobs.ready。'
+            imageJobs.nextStep =
+              '后台任务仍在生成。可先撰写正文，完成后再查看 imageJobs.ready。'
           if (imageJobs) {
             imageJobs.submitted = doc.writing.imageSubmissions(turn)
             if (imageJobs.submitted >= 2 && imageJobs.nextStep)
@@ -886,16 +910,16 @@ export function apply(ctx) {
             }
         }
         if (
-    name === 'delete_content' &&
-    result?.status === 'unchanged' &&
-    result.reason === 'empty_range'
-  )
-    return {
-      ...result,
-      scopeNote:
-        '目标为空范围，未改动文档。若需删除空行，请先用 cowrite_read_content({source:{line,revision}}) 读取该空行（勿用零宽 {from,to}）；若文档已仅剩唯一空行则无法再删。',
-    }
-  return result
+          name === 'delete_content' &&
+          result?.status === 'unchanged' &&
+          result.reason === 'empty_range'
+        )
+          return {
+            ...result,
+            scopeNote:
+              '目标为空范围，未改动文档。若需删除空行，请先用 cowrite_read_content({source:{line,revision}}) 读取该空行（勿用零宽 {from,to}）；若文档已仅剩唯一空行则无法再删。',
+          }
+        return result
       },
     }
   })

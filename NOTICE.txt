@@ -1,6 +1,6 @@
 Copyright © 2026 CWG. All rights reserved.
 
-CoWrite monochrome double-V mark (icon.svg) and share icon (share.svg) by CWG,
+CoWrite quill mark (mark.svg, icon.svg) and share icon (share.svg) by CWG,
 derived from the CWG visual identity system.
 CWG author portrait (locale/author.svg) embeds the original CWG avatar at a
 display size of 32px.
